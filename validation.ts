@@ -96,6 +96,13 @@ export function validateBingoCard(input: unknown): BingoCardValidationResult {
     ) {
       return { ok: false, error: `square.categoryOverride must be one of ${CATEGORY_KEYS.join(', ')}, or null` }
     }
+    if (
+      sq.effectiveCategory !== undefined &&
+      sq.effectiveCategory !== null &&
+      (typeof sq.effectiveCategory !== 'string' || !CATEGORY_KEYS.includes(sq.effectiveCategory as CategoryKey))
+    ) {
+      return { ok: false, error: `square.effectiveCategory must be one of ${CATEGORY_KEYS.join(', ')}, or null` }
+    }
   }
 
   return { ok: true, card: input as BingoCard }

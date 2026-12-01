@@ -39,6 +39,10 @@ export interface BingoSquare {
   label: string
   completed: boolean
   categoryOverride?: CategoryKey | null
+  /** The category this square actually shows on screen (override, else auto-detected from the
+   * label, else null). Sent by the client since this server has no keyword-detection logic of
+   * its own. Used only for category-badge evaluation. */
+  effectiveCategory?: CategoryKey | null
 }
 
 export const FREE_POSITION = 12
@@ -49,4 +53,32 @@ export interface BingoCard {
   hasFreeSpace: boolean
   squares: BingoSquare[]
   createdAt: string
+}
+
+// Mirrors smart-goal-crafter UI's src/types/badge.ts. Keep them in sync.
+export type ShapeBadgeType =
+  | 'first-goal-bingo'
+  | 'four-corners'
+  | 'full-card-blackout'
+  | 'vertical-bingo'
+  | 'horizontal-bingo'
+  | 'diagonal-bingo'
+
+export type CategoryBadgeType =
+  | 'health-hero'
+  | 'career-crusher'
+  | 'finance-phenom'
+  | 'learning-legend'
+  | 'relationship-rockstar'
+  | 'personal-pioneer'
+  | 'spiritual-sage'
+
+export type BadgeType = ShapeBadgeType | CategoryBadgeType
+
+export interface Badge {
+  badgeId: string
+  badgeType: BadgeType
+  earnedAt: string
+  earnedYear: number
+  cardId: string
 }
