@@ -5,6 +5,9 @@ import { getRecommendation } from './getRecommendation.ts';
 import { createRateLimiter } from './rateLimit.ts';
 import { getBingoCard, putBingoCard } from './bingoCardStore.ts';
 import { getAuthenticatedUserId } from './cognitoAuth.ts';
+import { detectNewBadges } from './badgeEvaluator.ts';
+import { listBadges, putBadges } from './badgeStore.ts';
+import type { Badge } from './types.ts';
 
 // Per person: stops one client from hammering the endpoint.
 const perClientLimit = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 20 }); // 20 per hour
@@ -174,14 +177,58 @@ if (req.method === 'PUT' && url.pathname === '/api/bingo-card') {
   }
 
   try {
+    const oldCard = await getBingoCard(userId)
+    const existingBadges = await listBadges(userId)
+    const newlyAwarded = detectNewBadges(oldCard, result.card, existingBadges.map((b) => b.badgeType))
+
     await putBingoCard(userId, result.card)
-    sendJson(res, 200, result.card)
+
+    let newBadges: Badge[] = []
+    if (newlyAwarded.length) {
+      const earnedAt = new Date().toISOString()
+      const earnedYear = new Date(earnedAt).getFullYear()
+      newBadges = newlyAwarded.map((badge) => ({
+        badgeId: crypto.randomUUID(),
+        badgeType: badge.badgeType,
+        earnedAt,
+        earnedYear,
+        cardId: badge.cardId,
+      }))
+      try {
+        await putBadges(userId, newBadges)
+      } catch (err) {
+        // The card itself saved fine. Losing a badge write is recoverable, losing the card
+        // edit isn't, so don't fail the whole request over this.
+        console.error('Failed to save earned badges:', err)
+        newBadges = []
+      }
+    }
+
+    sendJson(res, 200, { card: result.card, newBadges })
   } catch (err) {
     console.error('Failed to save bingo card:', err)
     sendJson(res, 500, { error: 'Could not save the card right now' })
   }
   return
 }
+
+if (req.method === 'GET' && url.pathname === '/api/badges') {
+  const userId = await getAuthenticatedUserId(req);
+  if (!userId) {
+    sendJson(res, 401, { error: 'Sign in required' });
+    return;
+  }
+
+  try {
+    const badges = await listBadges(userId)
+    sendJson(res, 200, badges)
+  } catch (err) {
+    console.error('Failed to load badges:', err)
+    sendJson(res, 500, { error: 'Could not load badges right now' })
+  }
+  return
+}
+
   sendJson(res, 404, { error: 'Not found' })
 });
 
