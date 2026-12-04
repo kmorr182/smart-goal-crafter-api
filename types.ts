@@ -82,3 +82,12 @@ export interface Badge {
   earnedYear: number
   cardId: string
 }
+
+// Mirrors smart-goal-crafter UI's src/types/cardShare.ts. Keep them in sync.
+export interface CardShare {
+  ownerSub: string
+  ownerHandle: string
+  recipientSub: string
+  recipientHandle: string
+  createdAt: string
+}

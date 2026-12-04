@@ -107,3 +107,46 @@ export function validateBingoCard(input: unknown): BingoCardValidationResult {
 
   return { ok: true, card: input as BingoCard }
 }
+
+const HANDLE_RE = /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/ // 3-20 chars, starts with a letter, letters/digits/underscore
+
+export type HandleValidationResult =
+  | { ok: true; handle: string }
+  | { ok: false; error: string }
+
+export function validateHandle(input: unknown): HandleValidationResult {
+  const body = input as Record<string, unknown>
+  if (body === null || typeof body !== 'object') {
+    return { ok: false, error: 'Body must be a JSON object' }
+  }
+  if (typeof body.handle !== 'string' || body.handle.trim() === '') {
+    return { ok: false, error: 'handle is required' }
+  }
+  const handle = body.handle.trim()
+  if (!HANDLE_RE.test(handle)) {
+    return { ok: false, error: 'userId must be 3-20 characters, start with a letter, and contain only letters, numbers, or underscores' }
+  }
+  return { ok: true, handle }
+}
+
+export type ShareRequestValidationResult =
+  | { ok: true; recipientHandle: string }
+  | { ok: false; error: string }
+
+export function validateShareRequest(input: unknown, callerHandle: string | null): ShareRequestValidationResult {
+  const body = input as Record<string, unknown>
+  if (body === null || typeof body !== 'object') {
+    return { ok: false, error: 'Body must be a JSON object' }
+  }
+  if (typeof body.recipientHandle !== 'string' || body.recipientHandle.trim() === '') {
+    return { ok: false, error: 'recipientHandle is required' }
+  }
+  const recipientHandle = body.recipientHandle.trim()
+  if (!HANDLE_RE.test(recipientHandle)) {
+    return { ok: false, error: 'recipientHandle must be 3-20 characters, start with a letter, and contain only letters, numbers, or underscores' }
+  }
+  if (callerHandle && recipientHandle.toLowerCase() === callerHandle.toLowerCase()) {
+    return { ok: false, error: 'You cannot share your card with yourself' }
+  }
+  return { ok: true, recipientHandle }
+}
