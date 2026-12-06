@@ -18,6 +18,7 @@ export const CATEGORY_BADGE_MAP: Record<Exclude<CategoryKey, 'uncategorized'>, {
   relationships: { type: 'relationship-rockstar', label: 'Relationship Rockstar' },
   personal: { type: 'personal-pioneer', label: 'Personal Pioneer' },
   spiritual: { type: 'spiritual-sage', label: 'Spiritual Sage' },
+  philanthropy: { type: 'philanthropy-pillar', label: 'Pillar of Philanthropy' },
 }
 
 export type LineKind = 'vertical-bingo' | 'horizontal-bingo' | 'diagonal-bingo'
