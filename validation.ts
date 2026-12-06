@@ -83,8 +83,8 @@ export function validateBingoCard(input: unknown): BingoCardValidationResult {
     if (typeof sq.position !== 'number' || !Number.isInteger(sq.position) || sq.position < 0 || sq.position >= BOARD_SIZE) {
       return { ok: false, error: `square.position must be an integer between 0 and ${BOARD_SIZE - 1}` }
     }
-    if (typeof sq.label !== 'string' || sq.label.length > 280) {
-      return { ok: false, error: 'square.label must be a string of 280 characters or fewer' }
+    if (typeof sq.label !== 'string' || sq.label.length > 500) {
+      return { ok: false, error: 'square.label must be a string of 500 characters or fewer' }
     }
     if (typeof sq.completed !== 'boolean') {
       return { ok: false, error: 'square.completed must be a boolean' }
