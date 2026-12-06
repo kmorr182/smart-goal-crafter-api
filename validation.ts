@@ -2,7 +2,7 @@ import { BOARD_SIZE,} from './types.ts'
 import type { BingoCard, CategoryKey, GoalDraft } from './types.ts'
 
 // Mirrors smart-goal-crafter UI's src/data/categories.ts CATEGORIES keys. Keep them in sync.
-const CATEGORY_KEYS: CategoryKey[] = ['health', 'career', 'finance', 'learning', 'relationships', 'personal', 'spiritual', 'uncategorized']
+const CATEGORY_KEYS: CategoryKey[] = ['health', 'career', 'finance', 'learning', 'relationships', 'personal', 'spiritual', 'philanthropy', 'uncategorized']
 
 export type ValidationResult =
   | { ok: true; draft: GoalDraft }
