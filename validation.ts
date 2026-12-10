@@ -29,8 +29,8 @@ export function validateDraft(input: unknown): ValidationResult {
       if (typeof metric.mode !== 'string' || !['quantity', 'milestone'].includes(metric.mode)) {
       return { ok: false, error: 'metric.mode must be "quantity" or "milestone"' }
     }
-     if (typeof draftGoal.achievableNote !== 'string' || draftGoal.achievableNote.trim() === '') {
-      return { ok: false, error: 'achievableNote is required' }
+     if (typeof draftGoal.achievableNote !== 'string') {
+      return { ok: false, error: 'achievableNote must be a string' }
     }
     if (typeof draftGoal.relevant !== 'string' || draftGoal.relevant.trim() === '') {
       return { ok: false, error: 'relevant is required' }
